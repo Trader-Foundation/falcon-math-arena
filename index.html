@@ -2217,31 +2217,40 @@ const QUEST_LEVELS=[
  {em:"🏰",name:"Castle Challenge",sub:"Everything",what:"The last stop! A fun mix of 26 questions from everything you've practiced. No timer. Get 20 right to win the Huge Butter Squishy!",type:"sc",id:"boss",x:164,y:70,castle:true},
 ];
 const QUEST_DAYS={
+ "2026-11-22":{title:"Super Sunday Quest",note:"Just 3 levels today! ✖️ Multiplying Decimals, ⚗️ Physical or Chemical, and 🗣️ Argument Writing. Finish all 3 to reach Falcon Castle and win 2 gold medals!",
+  levels:[
+   {em:"✖️",name:"Multiply Decimals",sub:"Math",what:"16 questions. Multiply like whole numbers, then count the decimal places to put the point in the right spot!",type:"sc",id:"mdec",n:16,x:150,y:420},
+   {em:"⚗️",name:"Physical or Chemical?",sub:"Science",what:"15 questions. Is it the same stuff in a new shape, or brand new stuff?",type:"sc",id:"sci",n:15,x:282,y:300},
+   {em:"🗣️",name:"Argument Writing Mix",sub:"Writing",what:"18 questions about taking a side and PROVING it: claims, evidence, and answering the other side.",type:"sc",id:"argmix",n:18,x:118,y:204},
+  ]},
  "2026-11-20":{title:"Day Off Adventure",note:"No school today! 🎉 Start with the new 🔦 Adventure Story (tap the blue button below the map), then walk your falcon to Falcon Castle if you want more."},
  "2026-11-17":{title:"Sick Day Quest",note:"Feel better soon! 💛 Go slow, take breaks, and drink lots of water. Walk your falcon all the way to Falcon Castle."},
 };
 const QUEST_DEFAULT={title:"Today's Quest",note:"Finish each level to walk your falcon to Falcon Castle!"};
 const QUEST={active:null,sel:null};
+function qLevels(){const d=QUEST_DAYS[todayKey()];return d&&d.levels?d.levels:QUEST_LEVELS}
 function qLoad(){
   let q=null; try{q=JSON.parse(localStorage.getItem("emmaQuest")||"null")}catch(e){}
-  if(!q||q.day!==todayKey()||!Array.isArray(q.stars))q={day:todayKey(),stars:QUEST_LEVELS.map(()=>0),won:false};
-  while(q.stars.length<QUEST_LEVELS.length)q.stars.push(0); // a map saved before a new level was added
+  const sig=qLevels()===QUEST_LEVELS?"default":qLevels().map(l=>l.id||l.type).join(",");
+  if(!q||q.day!==todayKey()||!Array.isArray(q.stars)||(q.sig||"default")!==sig)q={day:todayKey(),sig:sig,stars:qLevels().map(()=>0),won:false};
+  q.stars=q.stars.slice(0,qLevels().length);
+  while(q.stars.length<qLevels().length)q.stars.push(0); // a map saved before a new level was added
   return q;
 }
 function qSave(q){try{localStorage.setItem("emmaQuest",JSON.stringify(q))}catch(e){}}
-function qCur(q){const i=q.stars.findIndex(s=>!s);return i<0?QUEST_LEVELS.length:i}
+function qCur(q){const i=q.stars.findIndex(s=>!s);return i<0?qLevels().length:i}
 const qStars=n=>n?"⭐".repeat(n):"";
 function questOpen(){
   QUEST.active=null;
   const q=qLoad(), cur=qCur(q), plan=QUEST_DAYS[todayKey()]||QUEST_DEFAULT;
-  if(QUEST.sel==null||QUEST.sel>=QUEST_LEVELS.length)QUEST.sel=Math.min(cur,QUEST_LEVELS.length-1);
+  if(QUEST.sel==null||QUEST.sel>=qLevels().length)QUEST.sel=Math.min(cur,qLevels().length-1);
   $("qHi").textContent=`Hi Emma! ${plan.title}`;
   $("qNote").textContent=plan.note;
   const done=q.stars.filter(Boolean).length;
-  $("qProgTxt").textContent=`${done} of ${QUEST_LEVELS.length} levels done`;
-  $("qProgBar").style.width=(100*done/QUEST_LEVELS.length)+"%";
+  $("qProgTxt").textContent=`${done} of ${qLevels().length} levels done`;
+  $("qProgBar").style.width=(100*done/qLevels().length)+"%";
   // map
-  const W=360,H=540,m=$("qMap"),pts=[[52,502]].concat(QUEST_LEVELS.map(l=>[l.x,l.y]));
+  const W=360,H=540,m=$("qMap"),special=qLevels()!==QUEST_LEVELS,pts=[[52,502]].concat(qLevels().map(l=>[l.x,l.y]),special?[[182,86]]:[]);
   const path=pts.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join(" ");
   const tree=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><rect x="-3" y="4" width="6" height="12" rx="2" fill="#7A4E2A"/><circle r="13" fill="#3E8E4F"/><circle cx="-6" cy="-5" r="7" fill="#57A866"/></g>`;
   m.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
@@ -2254,9 +2263,10 @@ function questOpen(){
     <path d="${path}" fill="none" stroke="#B8946A" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="${path}" fill="none" stroke="#FFF7E0" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="52" y="512" text-anchor="middle" font-size="34">🏠</text>
+    ${special?'<text x="182" y="102" text-anchor="middle" font-size="58">🏰</text>':""}
     <text x="70" y="70" text-anchor="middle" font-size="20">☁️</text>
   </svg>`;
-  QUEST_LEVELS.forEach((l,i)=>{
+  qLevels().forEach((l,i)=>{
     const b=document.createElement("button");
     const st=q.stars[i]?"done":i===cur?"cur":i>cur?"locked":"";
     b.className=`qnode ${st}${l.castle?" castle":""}${i===QUEST.sel?" sel":""}`;
@@ -2267,10 +2277,10 @@ function questOpen(){
     m.appendChild(b);
   });
   const bird=document.createElement("div"); bird.className="qbird"; bird.textContent="🦅";
-  const at=cur<QUEST_LEVELS.length?QUEST_LEVELS[cur]:QUEST_LEVELS[QUEST_LEVELS.length-1];
+  const at=cur<qLevels().length?qLevels()[cur]:qLevels()[qLevels().length-1];
   bird.style.left=(100*at.x/W)+"%"; bird.style.top=(100*at.y/H)+"%"; m.appendChild(bird);
   // panel
-  const s=QUEST.sel, L=QUEST_LEVELS[s], p=$("qPanel");
+  const s=QUEST.sel, L=qLevels()[s], p=$("qPanel");
   const lockd=s>cur, isDone=!!q.stars[s];
   p.innerHTML=`<div class="ql">Level ${s+1} · ${L.sub}</div><h3>${L.em} ${L.name}</h3><p>${L.what}</p>${isDone?`<div style="font-size:22px">${qStars(q.stars[s])}</div>`:""}`;
   const go=document.createElement("button"); go.className="smbig"+(lockd?" alt":"");
@@ -2279,18 +2289,18 @@ function questOpen(){
   p.appendChild(go);
   // tasks
   const t=$("qTasks"); t.innerHTML="";
-  QUEST_LEVELS.forEach((l,i)=>{
+  qLevels().forEach((l,i)=>{
     const r=document.createElement("button");
     r.className="qtask"+(q.stars[i]?" done":i===cur?" cur":i>cur?" locked":"");
     r.innerHTML=`<span class="ck">${q.stars[i]?"✅":i===cur?"👉":"⬜"}</span><span>${esc(l.em+" "+l.name)}<small>${esc(l.sub)}${q.stars[i]?" · "+qStars(q.stars[i]):""}</small></span>`;
     r.addEventListener("click",()=>{QUEST.sel=i;questOpen();window.scrollTo(0,0)});
     t.appendChild(r);
   });
-  $("qWin").hidden=cur<QUEST_LEVELS.length;
+  $("qWin").hidden=cur<qLevels().length;
   show("quest");
 }
 function questPlay(i){
-  const L=QUEST_LEVELS[i];
+  const L=qLevels()[i];
   QUEST.active=i;
   if(L.type==="sc")scStart(L.id,L.n);
   else if(L.type==="sm")smStart(L.mode,"sprint");
@@ -2304,7 +2314,7 @@ function questFinish(stars){
   q.stars[i]=Math.max(had,Math.max(1,Math.min(3,stars)));
   rwPts(5*(q.stars[i]-had),true);
   const msgs=[];
-  if(qCur(q)>=QUEST_LEVELS.length&&!q.won){
+  if(qCur(q)>=qLevels().length&&!q.won){
     q.won=true;
     const r=rwLoad(); r.medals+=2; rwSave(r); rwPts(50,true);
     msgs.push("🏰 You reached Falcon Castle! The whole map is done! 🥇🥇 2 GOLD MEDALS and 50 bonus points!");
@@ -2416,7 +2426,7 @@ const CS_MERGE={
   emmaSchoolBest:(a,b)=>{const x=csJ(a,{}),y=csJ(b,{}),out=Object.assign({},y);Object.keys(x).forEach(k=>{const m=x[k],t=out[k];if(!m||!Number(m.n))return;if(!t||!Number(t.n)||m.ok/m.n>t.ok/t.n)out[k]=m});return JSON.stringify(out)},
   emmaQuest:(a,b)=>{const x=csJ(a,null),y=csJ(b,null);if(!x||!Array.isArray(x.stars))return b;if(!y||!Array.isArray(y.stars))return a;
     if(x.day!==y.day)return x.day>y.day?a:b;
-    const len=Math.max(x.stars.length,y.stars.length);return JSON.stringify({day:x.day,stars:Array.from({length:len},(_,i)=>Math.max(Number(x.stars[i])||0,Number(y.stars[i])||0)),won:!!(x.won||y.won)})},
+    const len=Math.max(x.stars.length,y.stars.length);return JSON.stringify({day:x.day,sig:x.sig||y.sig,stars:Array.from({length:len},(_,i)=>Math.max(Number(x.stars[i])||0,Number(y.stars[i])||0)),won:!!(x.won||y.won)})},
 };
 function csOnce(k,localChanged){
   const ref=CS.db.doc("progress/"+k);
