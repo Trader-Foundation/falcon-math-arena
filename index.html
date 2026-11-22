@@ -2242,13 +2242,10 @@ const QUEST_LEVELS=[
  {em:"🏰",name:"Castle Challenge",sub:"Everything",what:"The last stop! A fun mix of 26 questions from everything you've practiced. No timer. Get 20 right to win the Huge Butter Squishy!",type:"sc",id:"boss",x:164,y:70,castle:true},
 ];
 const QUEST_DAYS={
- "2026-11-22":{title:"Super Sunday Quest",castle:[230,74],note:"5 levels today! ✖️ Multiplying Decimals, ⚗️ Physical or Chemical, 🗣️ Argument Writing, 🧸 a Squishy Story, and the 🦁 Fact or Opinion Challenge (DOUBLE points!). Finish them all to reach Falcon Castle and win 2 gold medals!",
+ "2026-11-22":{title:"Super Sunday Quest",castle:[186,92],note:"Great job on math, science, and writing today! 🎉 Just 2 reading levels left: 🧸 the Squishy Story and the 🦁 Fact or Opinion Challenge (DOUBLE points!). Finish both to reach Falcon Castle and win 2 gold medals!",
   levels:[
-   {em:"✖️",name:"Multiply Decimals",sub:"Math",what:"16 questions. Multiply like whole numbers, then count the decimal places to put the point in the right spot!",type:"sc",id:"mdec",n:16,x:150,y:446},
-   {em:"⚗️",name:"Physical or Chemical?",sub:"Science",what:"15 questions. Is it the same stuff in a new shape, or brand new stuff?",type:"sc",id:"sci",n:15,x:284,y:370},
-   {em:"🗣️",name:"Argument Writing Mix",sub:"Writing",what:"18 questions about taking a side and PROVING it: claims, evidence, and answering the other side.",type:"sc",id:"argmix",n:18,x:110,y:292},
-   {em:"🧸",name:"Squishy Story",sub:"Reading",what:"The Swap Day Mystery! A quick 3-chapter story with 9 questions.",type:"sc",id:"squish1",x:272,y:214},
-   {em:"🦁",name:"Fact or Opinion Challenge",sub:"Reading",what:"50 sentences! Every right answer is worth DOUBLE points, plus a big bonus for passing.",type:"sc",id:"fo50",n:50,x:112,y:150},
+   {em:"🧸",name:"Squishy Story",sub:"Reading",what:"The Swap Day Mystery! A quick 3-chapter story with 9 questions.",type:"sc",id:"squish1",x:150,y:420},
+   {em:"🦁",name:"Fact or Opinion Challenge",sub:"Reading",what:"50 sentences! Every right answer is worth DOUBLE points, plus a big bonus for passing.",type:"sc",id:"fo50",n:50,x:272,y:262},
   ]},
  "2026-11-20":{title:"Day Off Adventure",note:"No school today! 🎉 Start with the new 🔦 Adventure Story (tap the blue button below the map), then walk your falcon to Falcon Castle if you want more."},
  "2026-11-17":{title:"Sick Day Quest",note:"Feel better soon! 💛 Go slow, take breaks, and drink lots of water. Walk your falcon all the way to Falcon Castle."},
@@ -2260,7 +2257,7 @@ function qLoad(){
   let q=null; try{q=JSON.parse(localStorage.getItem("emmaQuest")||"null")}catch(e){}
   const sig=qLevels()===QUEST_LEVELS?"default":qLevels().map(l=>l.id||l.type).join(",");
   const osig=q&&(q.sig||"default");
-  if(q&&q.day===todayKey()&&Array.isArray(q.stars)&&osig!==sig&&osig!=="default"&&sig.indexOf(osig+",")===0){q.sig=sig;q.won=false}
+  if(q&&q.day===todayKey()&&Array.isArray(q.stars)&&osig!==sig&&osig!=="default"&&sig!=="default"){const oid=osig.split(","),st=q.stars;q.stars=sig.split(",").map(id=>{const k=oid.indexOf(id);return k<0?0:(Number(st[k])||0)});q.sig=sig;q.won=false}
   if(!q||q.day!==todayKey()||!Array.isArray(q.stars)||(q.sig||"default")!==sig)q={day:todayKey(),sig:sig,stars:qLevels().map(()=>0),won:false};
   q.stars=q.stars.slice(0,qLevels().length);
   while(q.stars.length<qLevels().length)q.stars.push(0); // a map saved before a new level was added
