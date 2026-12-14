@@ -337,6 +337,9 @@ svg.ang{width:min(300px,70vw);height:auto}
 .gcard.advcard{grid-column:1/-1;background:linear-gradient(135deg,#1D5FA8,#0E7C86);border-color:#0E5A63}
 .gcard.advcard h3,.gcard.advcard p{color:#FFF}
 .gcard.advcard .newtag{display:inline-block;background:var(--p2);color:var(--p2-deep);font:800 12px var(--disp);border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:middle}
+.learnbtn{background:#1D5FA8!important;font-size:20px;padding:16px 24px;min-height:60px}
+.learnbox{width:100%;max-width:600px;background:#EAF2FC;border:3px solid #1D5FA8;border-radius:20px;padding:16px 18px;text-align:left;font:700 18px/1.55 var(--body);color:var(--ink)}
+.learnbox b{font-family:var(--disp)}
 .bs-shelf{background:linear-gradient(135deg,#7A5600,#5A3E00)}
 .foldlbl{font:800 14px var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:6px 4px -4px}
 .bigsect.fold{border-left:12px solid rgba(255,255,255,.35)}
@@ -678,6 +681,7 @@ svg.ang{width:min(300px,70vw);height:auto}
         <button class="gcard" data-sc="sdec"><span class="em">➖</span><h3>Subtract Decimals</h3><p>Line up the decimal points first.</p><span class="scbest" data-best="sdec" hidden></span></button>
         <button class="gcard" data-sc="adsd"><span class="em">➕</span><h3>Add &amp; Subtract Decimals</h3><p>Line up the decimal points, then add or subtract.</p><span class="scbest" data-best="adsd" hidden></span></button>
         <button class="gcard" data-sc="dwn"><span class="em">➗</span><h3>Dividing Whole Numbers</h3><p>Big numbers ÷ 1- and 2-digit numbers. Some have remainders!</p><span class="scbest" data-best="dwn" hidden></span></button>
+        <button class="gcard" data-sc="dwn1"><span class="em">➗</span><h3>Divide by 1-Digit Numbers</h3><p>Big numbers ÷ 2 through 9. Just a progress bar, no counting!</p><span class="scbest" data-best="dwn1" hidden></span></button>
         <button class="gcard" id="scDecTest"><span class="em">💯</span><h3>Decimal × Test</h3><p>21 big decimal times problems. Type the answer. No clock!</p></button>
         <button class="gcard" data-sc="mmix"><span class="em">📝</span><h3>Math Test Mix</h3><p>A little of everything. 18 questions.</p><span class="scbest" data-best="mmix" hidden></span></button>
       </div>
@@ -710,6 +714,8 @@ svg.ang{width:min(300px,70vw);height:auto}
       <div class="scopts" id="scOpts"></div>
       <div class="flash" id="scFlash">&nbsp;</div>
       <div class="scwhy" id="scWhy" hidden></div>
+      <button class="smbig learnbtn" id="scLearn" hidden>🤔 I didn't learn this yet</button>
+      <div class="learnbox" id="scLearnBox" hidden></div>
       <button class="smbig" id="scNext" hidden>Next ➡</button>
     </div>
 
@@ -1759,9 +1765,9 @@ function genAdec(){
   return scMC(`${dstr(A,2)} + ${dstr(B,2)}`,dstr(ans,2),w,
     `Line up the decimal points and fill empty spots with zeros: ${numStr(A,2)} + ${numStr(B,2)} = ${numStr(ans,2)}.`);
 }
-function genDiv(){
-  const twoDig=Math.random()<.5; let d,q,r=0;
-  if(twoDig){do{d=rint(11,29)}while(d%10===0);q=rint(12,99)}else{d=rint(3,9);q=rint(104,999)}
+function genDiv(oneDig){
+  const twoDig=oneDig?false:Math.random()<.5; let d,q,r=0;
+  if(twoDig){do{d=rint(11,29)}while(d%10===0);q=rint(12,99)}else if(oneDig){d=rint(2,9);q=Math.random()<.3?rint(11,99):rint(101,999)}else{d=rint(3,9);q=rint(104,999)}
   if(Math.random()<.35)r=rint(1,d-1);
   const n=d*q+r, ans=r?`${fmt(q)} R${r}`:fmt(q);
   const why=`Check by multiplying: ${d} × ${fmt(q)} = ${fmt(d*q)}${r?`, plus the ${r} left over makes ${fmt(n)}. ${r} is less than ${d}, so it's the remainder`:`. It comes out even, so there's no remainder`}. Long division steps: divide, multiply, subtract, bring down.`;
@@ -2069,10 +2075,15 @@ const SC_PICSIGN=[
  [["🥚","A rotten egg"],3,"Rotten eggs smell because new substances formed."],
 ];
 const SPH_OPTS=["💧 Hydrosphere", "🌱 Biosphere", "🌬️ Atmosphere", "🪨 Geosphere"], SPH_ITEMS=[["🌊", "Ocean waves", 0, "It's water, so it belongs to the hydrosphere (hydro = water)."], ["🏞️", "A river", 0, "It's water, so it belongs to the hydrosphere (hydro = water)."], ["🧊", "A glacier made of ice", 0, "Ice is frozen water, so a glacier is part of the hydrosphere."], ["🌧️", "Rain falling", 0, "It's water, so it belongs to the hydrosphere (hydro = water)."], ["❄️", "Snow on the ground", 0, "Snow is frozen water, so it's part of the hydrosphere."], ["💧", "A lake", 0, "It's water, so it belongs to the hydrosphere (hydro = water)."], ["🌳", "A tree", 1, "It's alive, so it belongs to the biosphere (bio = life)."], ["🐋", "A whale", 1, "It's alive, so it belongs to the biosphere (bio = life)."], ["🍄", "A mushroom", 1, "It's alive, so it belongs to the biosphere (bio = life)."], ["🧒", "A kid like you!", 1, "You're alive, so you're part of the biosphere!"], ["🐝", "A bee", 1, "It's alive, so it belongs to the biosphere (bio = life)."], ["🌵", "A cactus", 1, "It's alive, so it belongs to the biosphere (bio = life)."], ["🦠", "Tiny germs (bacteria)", 1, "Even tiny germs are alive, so they're part of the biosphere."], ["🌬️", "Wind blowing", 2, "Wind is moving air, and air is the atmosphere."], ["💨", "The air we breathe", 2, "It's air or gas around Earth, so it belongs to the atmosphere."], ["🌪️", "A tornado's spinning air", 2, "It's air or gas around Earth, so it belongs to the atmosphere."], ["🪁", "The wind that lifts a kite", 2, "It's air or gas around Earth, so it belongs to the atmosphere."], ["🛡️", "The ozone layer that blocks the sun's harmful rays", 2, "The ozone layer is a layer of gas high in the air, part of the atmosphere."], ["🫧", "Oxygen gas", 2, "It's air or gas around Earth, so it belongs to the atmosphere."], ["⛰️", "A mountain", 3, "It's rock, land, or the solid Earth, so it belongs to the geosphere (geo = earth)."], ["🌋", "A volcano", 3, "It's rock, land, or the solid Earth, so it belongs to the geosphere (geo = earth)."], ["🪨", "A rock", 3, "It's rock, land, or the solid Earth, so it belongs to the geosphere (geo = earth)."], ["🏜️", "Sand in a desert", 3, "Sand is tiny bits of rock, so it's part of the geosphere."], ["💎", "A crystal (mineral)", 3, "It's rock, land, or the solid Earth, so it belongs to the geosphere (geo = earth)."], ["🟫", "Soil (dirt)", 3, "Soil is mostly broken-down rock, so it's part of the geosphere (living things live in it too!)."], ["🌍", "Earth's hot core deep inside", 3, "The core is the deepest part of the solid Earth, part of the geosphere."]], SPH_INT=[["A volcano erupts and sends ash high into the sky. Which two spheres are interacting?", ["Geosphere and atmosphere", "Hydrosphere and biosphere", "Biosphere and atmosphere", "Hydrosphere and geosphere"], "The volcano is part of the geosphere (rock), and the ash goes into the air, which is the atmosphere."], ["A deer drinks water from a stream. Which two spheres are interacting?", ["Biosphere and hydrosphere", "Geosphere and atmosphere", "Atmosphere and hydrosphere", "Biosphere and geosphere"], "The deer is alive (biosphere) and the stream is water (hydrosphere)."], ["Rain slowly wears away a rocky cliff. Which two spheres are interacting?", ["Hydrosphere and geosphere", "Biosphere and atmosphere", "Atmosphere and biosphere", "Geosphere and biosphere"], "Rain is water (hydrosphere) and the cliff is rock (geosphere)."], ["A tree takes in carbon dioxide from the air. Which two spheres are interacting?", ["Biosphere and atmosphere", "Hydrosphere and geosphere", "Geosphere and atmosphere", "Biosphere and hydrosphere"], "The tree is alive (biosphere) and carbon dioxide is a gas in the air (atmosphere)."], ["Wind blows sand across a desert. Which two spheres are interacting?", ["Atmosphere and geosphere", "Hydrosphere and biosphere", "Biosphere and geosphere", "Hydrosphere and atmosphere"], "Wind is moving air (atmosphere) and sand is tiny rock (geosphere)."], ["Water evaporates from a lake and rises into the air. Which two spheres are interacting?", ["Hydrosphere and atmosphere", "Biosphere and geosphere", "Geosphere and hydrosphere", "Biosphere and atmosphere"], "The lake water (hydrosphere) turns into water vapor in the air (atmosphere)."], ["Worms dig tunnels through the soil. Which two spheres are interacting?", ["Biosphere and geosphere", "Hydrosphere and atmosphere", "Atmosphere and geosphere", "Hydrosphere and biosphere"], "Worms are alive (biosphere) and soil is part of the geosphere."]], SPH_VOC=[["The word part “hydro” means:", ["Water", "Life", "Air", "Rock"], "Hydro means water, like a fire hydrant that sprays water!"], ["The word part “bio” means:", ["Life", "Water", "Earth", "Sky"], "Bio means life, like biology, the study of living things."], ["The word part “geo” means:", ["Earth or ground", "Water", "Life", "Air"], "Geo means earth, like geography, the study of Earth's land."], ["What is the atmosphere?", ["The layer of air (gases) that surrounds Earth", "All the water on Earth", "All living things", "The rocks and soil"], "The atmosphere is the blanket of air around Earth."], ["Which sphere includes ALL living things, from tiny germs to giant whales?", ["Biosphere", "Hydrosphere", "Atmosphere", "Geosphere"], "Bio means life, so the biosphere is every living thing."], ["Which sphere is the solid part of Earth, from the soil on top to the core deep inside?", ["Geosphere", "Hydrosphere", "Atmosphere", "Biosphere"], "The geosphere is all the rock and land, from the surface to the core."], ["Where is MOST of the water in the hydrosphere?", ["In the oceans", "In lakes", "In rivers", "In puddles"], "Almost all of Earth's water (about 97%) is salty ocean water."], ["Why do scientists call Earth's four spheres a SYSTEM?", ["They all work together and affect each other", "They never touch each other", "There is only one sphere", "They are all made of water"], "A system is parts that work together. A change in one sphere can change the others."]];
+const SC_LEARN={
+ spheres:"<b>🌍 Earth has 4 big parts called spheres.</b> Everything on Earth belongs to one of them:<br><br>💧 <b>Hydrosphere</b> = all the WATER on Earth: oceans, lakes, rivers, rain, snow, ice, glaciers, and water underground. (<i>Hydro</i> means water.)<br><br>🌱 <b>Biosphere</b> = everything that is ALIVE: plants, animals, people, mushrooms, even tiny germs. (<i>Bio</i> means life.)<br><br>🌬️ <b>Atmosphere</b> = the AIR around Earth, a blanket of gases like oxygen. Wind is moving air, and the ozone layer high up is part of it too.<br><br>🪨 <b>Geosphere</b> = the solid EARTH: rocks, mountains, sand, soil, volcanoes, and the hot core deep inside. (<i>Geo</i> means earth.)<br><br>🔎 <b>Trick:</b> Ask yourself: Is it <b>water</b>? Is it <b>alive</b>? Is it <b>air</b>? Is it <b>rock or land</b>?<br><br>Now try the question! 💪",
+ interact:"<b>🤝 The spheres work together.</b> When something from one sphere touches or changes something from another sphere, scientists say those spheres <b>interact</b>.<br><br><b>How to solve it:</b><br>1️⃣ Find the two main things in the sentence.<br>2️⃣ Decide which sphere each one belongs to:<br>&nbsp;&nbsp;💧 water = hydrosphere &nbsp;🌱 alive = biosphere<br>&nbsp;&nbsp;🌬️ air = atmosphere &nbsp;🪨 rock or land = geosphere<br>3️⃣ Those two spheres are your answer!<br><br><b>Example:</b> \"A fish swims in a pond.\" The fish is alive (🌱 biosphere) and the pond is water (💧 hydrosphere). So the biosphere and the hydrosphere interact.<br><br>Now try the question! 💪",
+ words:"<b>🔤 Science words are built from word parts!</b><br><br>💧 <b>Hydro</b> = water (a fire <i>hydr</i>ant sprays water)<br>🌱 <b>Bio</b> = life (<i>bio</i>logy is the study of living things)<br>🪨 <b>Geo</b> = earth (<i>geo</i>graphy is the study of Earth's land)<br>🌬️ <b>Atmo</b> = air or vapor<br>🌐 <b>Sphere</b> = a ball shape, like Earth<br><br>So the <b>hydrosphere</b> is Earth's water, the <b>biosphere</b> is Earth's life, the <b>geosphere</b> is Earth's rock and land, and the <b>atmosphere</b> is Earth's air.<br><br>Together they make one big <b>system</b>, which means they all work together and change each other. And most of Earth's water (about 97%) is in the salty oceans!<br><br>Now try the question! 💪"
+};
 function sphBuild(n){
   const k=Math.round(n*.6), ki=Math.round(n*.22);
-  const pics=shuffle(SPH_ITEMS.slice()).slice(0,k).map(([e,l,a,why])=>({q:"Which sphere is this part of?",cap:l,pic:[{e:e,l:l,s:"",t:"Look!"}],opts:SPH_OPTS,a:a,why:why,grid:true}));
-  return shuffle(pics.concat(shuffle(scFour(SPH_INT)).slice(0,ki),shuffle(scFour(SPH_VOC)).slice(0,n-k-ki)));
+  const pics=shuffle(SPH_ITEMS.slice()).slice(0,k).map(([e,l,a,why])=>({q:"Which sphere is this part of?",cap:l,pic:[{e:e,l:l,s:"",t:"Look!"}],opts:SPH_OPTS,a:a,why:why,grid:true,learn:"spheres"}));
+  return shuffle(pics.concat(shuffle(scFour(SPH_INT)).slice(0,ki).map(q=>Object.assign(q,{learn:"interact"})),shuffle(scFour(SPH_VOC)).slice(0,n-k-ki).map(q=>Object.assign(q,{learn:"words"}))));
 }
 function picPanel(p,t){return {e:p[0],l:p[1],s:p[2]||"",t:t}}
 function picBuild(n){
@@ -2112,7 +2123,7 @@ const SC_TESTS={
  squish1:{cat:"read",title:"Squishy Story: The Swap Day Mystery",n:9,build:()=>advBuild(SQ1),story:SQ1,win:"🧸 You cracked the Swap Day mystery!"},
  adv1:{cat:"read",title:"Adventure: Gull Rock Lighthouse",n:16,build:()=>advBuild(ADV1),story:ADV1,win:"💌 You solved Captain Lou's last riddle and found the treasure!"},
  sci:{cat:"sci",title:"Physical or Chemical?",n:21,two:true,bank:()=>scTwo(SC_PC,SC_PC_OPTS)},
- sph:{cat:"sci",title:"Earth's Spheres",n:18,build:()=>sphBuild(18)},
+ sph:{cat:"sci",title:"Earth's Spheres",n:18,build:n=>sphBuild(n||18)},
  pic:{cat:"sci",title:"Picture Science",n:18,build:()=>picBuild(18)},
  sciw:{cat:"sci",title:"Science Study Guide",n:14,bank:()=>scFour(SC_SCIW)},
  p10:{cat:"math",title:"Powers of 10",n:16,math:true,gens:[genP10]},
@@ -2121,7 +2132,8 @@ const SC_TESTS={
  m22:{cat:"math",title:"2-Digit × 2-Digit",n:18,math:true,gens:[gen22]},
  sdec:{cat:"math",title:"Subtract Decimals",n:16,math:true,gens:[genSdec]},
  adsd:{cat:"math",title:"Add & Subtract Decimals",n:16,math:true,gens:[genAdec,genSdec]},
- dwn:{cat:"math",title:"Dividing Whole Numbers",n:16,math:true,gens:[genDiv]},
+ dwn:{cat:"math",title:"Dividing Whole Numbers",n:16,math:true,gens:[()=>genDiv()]},
+ dwn1:{cat:"math",title:"Dividing by 1-Digit Numbers",n:15,math:true,hideCount:true,gens:[()=>genDiv(true)]},
  mmix:{cat:"math",title:"Math Test Mix",n:18,math:true,gens:[genP10,genMdec,genBig,gen22,genSdec]},
  fo50:{cat:"read",title:"Fact or Opinion Challenge",n:50,two:true,ptsEach:2,passBonus:30,aBonus:20,bank:n=>scTwo(SC_FO2.concat(SC_FO,SC_FO3),SC_FO_OPTS),win:"🦁 50 sentences! You are a Fact or Opinion champion!"},
  fo:{cat:"read",title:"Fact or Opinion?",n:20,two:true,bank:n=>{const k=Math.ceil(n*0.7);return shuffle(scTwo(SC_FO2,SC_FO_OPTS)).slice(0,k).concat(shuffle(scTwo(SC_FO,SC_FO_OPTS)).slice(0,n-k))}},
@@ -2156,7 +2168,7 @@ function scBadges(){
   const b=scLoadBest();
   document.querySelectorAll("[data-best]").forEach(el=>{
     const r=b[el.dataset.best];
-    if(r&&r.n){el.hidden=false;el.textContent=`⭐ Best: ${r.ok} of ${r.n}`}else el.hidden=true;
+    if(r&&r.n){el.hidden=false;el.textContent=(SC_TESTS[el.dataset.best]||{}).hideCount?`⭐ Best: ${r.ok} right`:`⭐ Best: ${r.ok} of ${r.n}`}else el.hidden=true;
   });
 }
 function scHome(cat){
@@ -2167,7 +2179,7 @@ function scHome(cat){
 }
 function scBuild(id,nn){
   const t=Object.assign({},SC_TESTS[id]); if(nn)t.n=nn;
-  if(t.build) return t.build();
+  if(t.build) return t.build(t.n);
   if(t.bank) return shuffle(t.bank(t.n)).slice(0,t.n);
   const seen={},out=[]; let tries=0;
   while(out.length<t.n&&tries<400){
@@ -2184,7 +2196,7 @@ PT.round=0;PT.ups=[];COMBO=0;  SC={id:id,nn:nn,qs:scBuild(id,nn),i:0,ok:0,lock:f
 }
 function scPaint(){
   const t=SC_TESTS[SC.id], q=SC.qs[SC.i];
-  $("scCount").textContent=`${SC.i+1} / ${SC.qs.length}`;
+  $("scCount").textContent=t.hideCount?"":`${SC.i+1} / ${SC.qs.length}`;
   $("scScore").textContent=`⭐ ${SC.ok}`;
   $("scBar").style.width=(SC.i/SC.qs.length*100)+"%";
   $("scTitle").textContent=t.title+(q.hint?` · ${q.hint}`:"");
@@ -2200,23 +2212,39 @@ function scPaint(){
   });
   $("scFlash").textContent=" "; $("scFlash").className="flash";
   $("scWhy").hidden=true; $("scNext").hidden=true;
+  $("scLearn").hidden=!(q.learn&&SC_LEARN[q.learn]); $("scLearn").textContent="🤔 I didn't learn this yet";
+  $("scLearnBox").hidden=true; $("scLearnBox").innerHTML="";
   SC.lock=false;
 }
 function scAnswer(i,btn){
   if(SC.lock)return; SC.lock=true;
   const q=SC.qs[SC.i], btns=$("scOpts").querySelectorAll(".rdopt");
   if(i===q.a){
-    SC.ok++; btn.classList.add("yes"); sOK(); rwPts(SC_TESTS[SC.id].ptsEach||1); comboHit();
+    SC.ok++; btn.classList.add("yes"); sOK(); rwPts(SC_TESTS[SC.id].ptsEach||1); comboHit(); $("scLearn").hidden=true;
     $("scFlash").textContent=pick(["That's right! 🎉","Nailed it! ⭐","Yes! 🙌","You got it! 💪"]); $("scFlash").className="flash ok";
     $("scScore").textContent=`⭐ ${SC.ok}`;
     setTimeout(scNextQ,900);
   }else{
     btn.classList.add("no"); btns[q.a].classList.add("yes"); sNO(); comboBreak();
     $("scFlash").textContent="Good try! The green one is right."; $("scFlash").className="flash no";
-    SC.miss.push(q);
+    if(SC.miss.indexOf(q)<0)SC.miss.push(q);
     if(q.why){$("scWhy").textContent="💡 "+q.why;$("scWhy").hidden=false}
     $("scNext").hidden=false;
+    if(q.learn&&SC_LEARN[q.learn]&&!q.retried){$("scLearn").textContent="📖 Learn it and try again";$("scLearn").hidden=false}
   }
+}
+function scLearnIt(){
+  const q=SC.qs[SC.i]; if(!q||!q.learn)return;
+  q.helped=true;
+  $("scLearnBox").innerHTML=SC_LEARN[q.learn]; $("scLearnBox").hidden=false; $("scLearn").hidden=true;
+  if(SC.lock){ // she already missed it: clear the answer so she can try again
+    q.retried=true;
+    $("scOpts").querySelectorAll(".rdopt").forEach(b=>b.classList.remove("yes","no"));
+    $("scWhy").hidden=true; $("scNext").hidden=true;
+    $("scFlash").textContent="Read the lesson, then try again! 💪"; $("scFlash").className="flash";
+    SC.lock=false;
+  }
+  $("scLearnBox").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function scNextQ(){SC.i++; if(SC.i<SC.qs.length)scPaint(); else scFinish();}
 function scFinish(){
@@ -2226,12 +2254,12 @@ function scFinish(){
   const best=b[SC.id];
   $("scResTitle").textContent=t.title;
   $("scGrade").textContent=pct>=1?"🏆 A+":pct>=.9?"🌟 A":pct>=.8?"💪 B":pct>=.7?"👍 C":"🌱 Keep practicing!";
-  $("scResScore").textContent=`${ok} of ${n}`;
-  $("scResBest").textContent=`Best: ${best.ok} of ${best.n}`;
+  $("scResScore").textContent=t.hideCount?`${ok} right! 🎉`:`${ok} of ${n}`;
+  $("scResBest").textContent=t.hideCount?`Best: ${best.ok} right`:`Best: ${best.ok} of ${best.n}`;
   const scQ=questFinish(pct>=.9?3:pct>=.7?2:1);
   const scPass=SC.id==="boss"?ok>=BOSS_PASS:pct>=.7;
-  const scMsgs=rwEarn({pass:scPass,bonus:(scPass?(t.passBonus||10):0)+(pct>=.9?(t.aBonus||10):0)+(SC.id==="boss"&&scPass?50:0),medals:pct>=.9?1:0,why:`${ok} of ${n} on ${t.title}!`,passHint:SC.id==="boss"?null:`Get ${Math.ceil(n*.7)} of ${n} to win a bonus squishy!`});
-  logAct({sub:t.cat==="math"?"math":t.cat==="sci"?"sci":t.cat==="boss"?"boss":"eng",id:SC.id,title:t.title,ok:ok,n:n,pts:PT.last,miss:SC.miss.map(q=>(q.cap?q.cap+": ":"")+q.q)});
+  const scMsgs=rwEarn({pass:scPass,bonus:(scPass?(t.passBonus||10):0)+(pct>=.9?(t.aBonus||10):0)+(SC.id==="boss"&&scPass?50:0),medals:pct>=.9?1:0,why:t.hideCount?`${ok} right on ${t.title}!`:`${ok} of ${n} on ${t.title}!`,passHint:SC.id==="boss"?null:t.hideCount?"Get most of them right to win a bonus squishy!":`Get ${Math.ceil(n*.7)} of ${n} to win a bonus squishy!`});
+  logAct({sub:t.cat==="math"?"math":t.cat==="sci"?"sci":t.cat==="boss"?"boss":"eng",id:SC.id,title:t.title,ok:ok,n:n,pts:PT.last,miss:SC.miss.map(q=>(q.retried?"(learned on retry) ":"")+(q.cap?q.cap+": ":"")+q.q).concat(SC.qs.filter(q=>q.helped&&SC.miss.indexOf(q)<0).map(q=>"(used a lesson) "+(q.cap?q.cap+": ":"")+q.q))});
   if(scPass)setTimeout(()=>smConfetti("scConf"),150);
   if(t.win&&scPass)scMsgs.unshift(t.win);
   if(SC.id==="boss"){
@@ -2248,7 +2276,7 @@ function scFinish(){
     $("scMissH").textContent="Let's look at the ones to practice";
     SC.miss.forEach(q=>{
       const d=document.createElement("div"); d.className="missrow";
-      d.innerHTML=`<b>${q.pic?q.pic.map(p=>p.e).join(" ➡️ ")+" "+esc(q.cap)+": ":""}${esc(q.q)}</b><br>✅ ${esc(q.opts[q.a])}${q.why?`<br>💡 ${esc(q.why)}`:""}`;
+      d.innerHTML=`<b>${q.pic?q.pic.map(p=>p.e).join(" ➡️ ")+" "+esc(q.cap)+": ":""}${esc(q.q)}</b><br>✅ ${esc(q.opts[q.a])}${q.retried?" (you learned it and tried again! 📖)":""}${q.why?`<br>💡 ${esc(q.why)}`:""}`;
       m.appendChild(d);
     });
   }
@@ -2262,6 +2290,7 @@ document.querySelectorAll("[data-sc]").forEach(b=>b.addEventListener("click",()=
 document.querySelectorAll("[data-schome]").forEach(b=>b.addEventListener("click",()=>show("menu")));
 $("scQuit").addEventListener("click",()=>{if(QUEST.active!=null)questOpen();else scHome(SC_TESTS[SC.id].cat)});
 $("scNext").addEventListener("click",scNextQ);
+$("scLearn").addEventListener("click",scLearnIt);
 $("scAgain").addEventListener("click",()=>scStart(SC.id,SC.nn));
 $("scHome2").addEventListener("click",()=>scHome(SC_TESTS[SC.id].cat));
 
@@ -2283,6 +2312,11 @@ const QUEST_LEVELS=[
  {em:"🏰",name:"Castle Challenge",sub:"Everything",what:"The last stop! A fun mix of 26 questions from everything you've practiced. No timer. Get 20 right to win the Huge Butter Squishy!",type:"sc",id:"boss",x:164,y:70,castle:true},
 ];
 const QUEST_DAYS={
+ "2026-12-14":{title:"Monday Quest",castle:[186,92],note:"Short and sweet today! 🌍 Earth's Spheres, then ➗ Dividing. Stuck on a spheres question? Tap the blue 🤔 \"I didn't learn this yet\" button for a mini lesson. Finish both to reach Falcon Castle!",
+  levels:[
+   {em:"🌍",name:"Earth's Spheres",sub:"Science",what:"Hydrosphere, biosphere, atmosphere, and geosphere, with pictures! Haven't learned something yet? Tap the blue 🤔 button for a mini lesson, then answer.",type:"sc",id:"sph",n:12,x:150,y:420},
+   {em:"➗",name:"Dividing",sub:"Math",what:"Big numbers divided by 1-digit numbers. Use scratch paper! Watch your progress bar fill up.",type:"sc",id:"dwn1",n:15,x:272,y:262},
+  ]},
  "2026-12-13":{title:"Super Sunday Quest",castle:[236,74],note:"7 levels today! 📜 Blancaflor, ➕ Add & Subtract Decimals, 🌍 Earth's Spheres, ✖️ Multiply Decimals, ➗ Dividing Whole Numbers, ⏱️ a Division Sprint, and 🦁 Fact or Opinion. Finish all 7 to reach Falcon Castle and win 2 gold medals!",
   levels:[
    {em:"📜",name:"Blancaflor",sub:"Reading",what:"An old folktale with a prince, a sorcerer, and a brave girl named Blancaflor. Practice predictions, theme, and personification! 16 questions.",type:"sc",id:"blanca",x:150,y:470},
